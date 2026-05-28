@@ -39,7 +39,7 @@
 
       <!-- Legend -->
       <aside class="legend">
-        <div class="legend-h">Owners</div>
+        <div class="legend-h">Who owns it</div>
         <div class="legend-row"><span class="owner-dot" data-owner="lead"></span> Lead source (web / referral)</div>
         <div class="legend-row"><span class="owner-dot" data-owner="sales"></span> Sales designer (Mike & team)</div>
         <div class="legend-row"><span class="owner-dot" data-owner="customer"></span> Customer / prospect</div>
@@ -47,6 +47,17 @@
         <div class="legend-row"><span class="owner-dot" data-owner="crew"></span> Install crew</div>
         <div class="legend-row"><span class="owner-dot" data-owner="inspector"></span> Inspector</div>
         <div class="legend-row"><span class="owner-dot" data-owner="admin"></span> Admin / ops</div>
+
+        <div class="legend-h" style="margin-top:14px">Which system runs it</div>
+        <div class="legend-row"><span class="system-dot" data-system="crm"></span> Foundation CRM (sales side)</div>
+        <div class="legend-row"><span class="system-dot" data-system="field"></span> KCP Field (install side)</div>
+        <div class="legend-row"><span class="system-dot" data-system="both"></span> Both — live sync</div>
+        <div class="legend-row"><span class="system-dot" data-system="handoff"></span> → Handoff between systems</div>
+        <div class="legend-row"><span class="system-dot" data-system="none"></span> Not in a system yet</div>
+
+        <div class="legend-h" style="margin-top:14px">Other markers</div>
+        <div class="legend-row"><span style="font-size:13px">⚠️</span> Known pain point</div>
+        <div class="legend-row"><span style="font-size:13px">⇄</span> How systems talk at this step</div>
       </aside>
     </div>
   </main>
@@ -86,6 +97,20 @@
         <label>
           <span>Typical duration</span>
           <input type="text" id="m-duration" maxlength="40" placeholder="e.g. 1–2 days, 2 weeks" />
+        </label>
+        <label>
+          <span>Which system handles this</span>
+          <select id="m-system">
+            <option value="crm">Foundation CRM — sales side</option>
+            <option value="field">KCP Field — install side</option>
+            <option value="both">Both — live sync</option>
+            <option value="handoff">→ Handoff between systems</option>
+            <option value="none">Not in a system yet</option>
+          </select>
+        </label>
+        <label>
+          <span>How the systems communicate at this step</span>
+          <textarea id="m-handoff" rows="2" maxlength="500" placeholder="e.g. Foundation pushes customer info to Field; customer becomes read-only in Field after handoff."></textarea>
         </label>
         <label class="checkbox-row">
           <input type="checkbox" id="m-broken" />
@@ -145,9 +170,10 @@
       <div class="stage-body">
         <div class="stage-h">
           <div class="stage-title"></div>
-          <div class="stage-meta"></div>
+          <span class="system-badge" hidden></span>
         </div>
         <div class="stage-desc"></div>
+        <div class="stage-handoff" hidden></div>
         <div class="stage-footer">
           <span class="owner-pill"></span>
           <span class="tools-pill"></span>
@@ -163,7 +189,7 @@
   <div class="toast" id="toast" hidden></div>
 
   <footer class="footer-meta">
-    <span>Auto-saved locally. Use Export to share with your team.</span>
+    <span>Changes are kept in the page URL. Bookmark, refresh, or send the link — your layout follows.</span>
     <span id="stage-count">0 stages</span>
   </footer>
 

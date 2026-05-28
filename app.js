@@ -1,22 +1,29 @@
 // ─── Baseline stages — my best guess at how KCP runs today ────────────────
+// Each stage now also captures:
+//   system: which app handles it (Foundation CRM, KCP Field, both, or none)
+//   handoff: short note describing the data crossing between systems at this step
 // Reorder, edit, delete to correct.
 const BASELINE = [
   {
     id: cryptoId(),
     title: "Lead comes in",
-    desc: "Inquiry hits a website form, referral, or call-in. Today lands in HubSpot.",
+    desc: "Inquiry hits a website form, referral, or call-in. Today lands in HubSpot — tomorrow, Foundation CRM.",
     owner: "lead",
     tools: "HubSpot, website form",
     duration: "Immediate",
+    system: "crm",
+    handoff: "Foundation creates a new Lead row. No Field involvement yet.",
     pain: false,
   },
   {
     id: cryptoId(),
     title: "Auto-routes to a salesperson",
-    desc: "HubSpot routing rules assign the lead to one of the sales designers.",
+    desc: "Foundation routing rules assign the lead to one of the sales designers.",
     owner: "admin",
-    tools: "HubSpot",
+    tools: "Foundation CRM",
     duration: "Same day",
+    system: "crm",
+    handoff: "Stays in Foundation. Owner field set on the lead.",
     pain: false,
   },
   {
@@ -24,8 +31,10 @@ const BASELINE = [
     title: "Initial discovery call",
     desc: "Salesperson calls the prospect to qualify and learn what they're after. Sets the on-site visit.",
     owner: "sales",
-    tools: "Phone, HubSpot notes",
+    tools: "Phone, Foundation notes",
     duration: "20–30 min",
+    system: "crm",
+    handoff: "Call logged in Foundation. No Field involvement.",
     pain: false,
   },
   {
@@ -35,6 +44,8 @@ const BASELINE = [
     owner: "sales",
     tools: "Tape measure, phone camera, notebook",
     duration: "1–2 hours",
+    system: "none",
+    handoff: "Today: paper / notebook. Should be captured in Foundation as a structured visit record (photos + dimensions attached to the Lead).",
     pain: true,
   },
   {
@@ -44,6 +55,8 @@ const BASELINE = [
     owner: "sales",
     tools: "2020 Design",
     duration: "Days to weeks",
+    system: "crm",
+    handoff: "2020 Design exports (PDFs) attached to the Foundation Deal record.",
     pain: false,
   },
   {
@@ -53,24 +66,30 @@ const BASELINE = [
     owner: "sales",
     tools: "Email, phone, 2020 Design",
     duration: "1–4 weeks",
+    system: "crm",
+    handoff: "Each revision attached to the Deal in Foundation so there's a record of what was promised.",
     pain: true,
   },
   {
     id: cryptoId(),
     title: "Customer commits / signs",
-    desc: "Proposal accepted, deposit paid. Deal is officially won in HubSpot.",
+    desc: "Proposal accepted, deposit paid. Deal is officially won in Foundation.",
     owner: "customer",
-    tools: "HubSpot",
+    tools: "Foundation CRM",
     duration: "Single event",
+    system: "crm",
+    handoff: "Deal moves to Closed Won. This triggers Luke's scheduling queue — still inside Foundation.",
     pain: false,
   },
   {
     id: cryptoId(),
     title: "Luke schedules the job",
-    desc: "Luke takes the committed deal and slots it onto the install calendar. Picks the crew, sets dates.",
+    desc: "Luke takes the committed deal and slots it onto the install calendar. Picks the crew, sets dates, sets the kickoff meeting.",
     owner: "scheduler",
-    tools: "Calendar, spreadsheet",
+    tools: "Foundation CRM (scheduling view)",
     duration: "Within a few days",
+    system: "crm",
+    handoff: "Schedule lives on the Deal in Foundation. Field doesn't see anything yet — the job hasn't been handed off.",
     pain: true,
   },
   {
@@ -78,35 +97,54 @@ const BASELINE = [
     title: "Pre-install kickoff meeting",
     desc: "~1 week before the job starts: sales designer + install crew sit down and go over everything — plans, scope, customer details, finishes, quirks.",
     owner: "sales",
-    tools: "In person",
+    tools: "In person + Foundation (review screen)",
     duration: "1 hour",
+    system: "handoff",
+    handoff: "This is THE handoff. Sales clicks 'Send to Field' in Foundation — a project is created in KCP Field with customer info, plans, schedule, and the sales-to-crew notes captured during the meeting. Customer info becomes read-only in Field after this.",
     pain: true,
   },
   {
     id: cryptoId(),
     title: "Crew runs the job",
-    desc: "Day-to-day execution. Today: KCP Field iPad app for check-ins, photos, daily notes.",
+    desc: "Day-to-day execution. KCP Field iPad app for check-ins, photos, daily notes, daily crew roster.",
     owner: "crew",
     tools: "KCP Field (iPad)",
     duration: "Days to weeks",
+    system: "field",
+    handoff: "Field polls a live snapshot back to Foundation every ~30s. Designer sees today's roster, latest photos, check-in notes, hub messages on the Deal page — without logging into Field.",
+    pain: false,
+  },
+  {
+    id: cryptoId(),
+    title: "Office <-> crew messaging",
+    desc: "Designer or admin pings the crew about something mid-job. Crew responds.",
+    owner: "sales",
+    tools: "Foundation 'Message Crew' button ↔ KCP Hub",
+    duration: "As needed",
+    system: "both",
+    handoff: "Designer types from Foundation → lands in KCP Hub on the iPad attributed 'Mike (via CRM)'. Crew replies in Hub → appears as unread on the Deal page in Foundation.",
     pain: false,
   },
   {
     id: cryptoId(),
     title: "Final inspection",
-    desc: "Inspector grades the work. Punch items captured if anything's incomplete.",
+    desc: "Inspector walks the 4-gate pre-check, runs the checklist item-by-item (Pass / Fixed / Incomplete), submits.",
     owner: "inspector",
     tools: "KCP Field (iPad)",
     duration: "Same day",
+    system: "field",
+    handoff: "Field calculates the score and pushes the grade + any incomplete items back to Foundation. Designer sees inspection result on the Deal.",
     pain: false,
   },
   {
     id: cryptoId(),
     title: "Punch list / service visit (if needed)",
-    desc: "Crew comes back to address any items the inspector flagged.",
+    desc: "Crew comes back to address any items the inspector flagged. Each item gets signatures when resolved.",
     owner: "crew",
     tools: "KCP Field (iPad)",
     duration: "Variable",
+    system: "field",
+    handoff: "Punch progress visible on the Foundation Deal page so designer / customer service knows when it's truly done.",
     pain: false,
   },
   {
@@ -114,8 +152,10 @@ const BASELINE = [
     title: "Job marked complete",
     desc: "Final sign-off. Performance grade recorded. Customer record finalized.",
     owner: "admin",
-    tools: "KCP Field, HubSpot",
+    tools: "KCP Field ↔ Foundation",
     duration: "Single event",
+    system: "both",
+    handoff: "Field marks complete, Foundation Deal goes to 'Job Complete' stage. Final invoice / collections triggered from Foundation. Customer record now has the full history in both systems.",
     pain: false,
   },
 ];
@@ -130,37 +170,37 @@ const OWNER_LABEL = {
   admin: "Admin / ops",
 };
 
+const SYSTEM_LABEL = {
+  crm:     "Foundation CRM",
+  field:   "KCP Field",
+  both:    "Both — live sync",
+  handoff: "→ Handoff between systems",
+  none:    "Not in a system yet",
+};
+
 // ─── State ────────────────────────────────────────────────────────────────
 let stages = loadFromStorage() || structuredClone(BASELINE);
 let editingId = null;
 let dragId = null;
 
 // ─── Storage / share ──────────────────────────────────────────────────────
-const STORAGE_KEY = "kcp-process-map-v1";
+// State only lives in memory + a URL hash for sharing. No localStorage — the demo
+// environment doesn't allow it. The URL hash is auto-updated on every change so a
+// page refresh preserves the layout, and a share-link feature is built in.
 function saveToStorage() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stages));
-  } catch {/* ignore quota errors */}
+    const data = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(stages)))));
+    history.replaceState(null, "", `${location.pathname}#data=${data}`);
+  } catch {/* ignore */}
 }
 function loadFromStorage() {
-  // First check URL hash for shared layout
   if (location.hash.startsWith("#data=")) {
     try {
-      const raw = atob(decodeURIComponent(location.hash.slice(6)));
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        history.replaceState(null, "", location.pathname); // clean hash
-        return parsed;
-      }
-    } catch { /* fall through */ }
-  }
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
+      const raw = decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(6)))));
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch {/* ignore */}
+    } catch { /* fall through */ }
+  }
   return null;
 }
 
@@ -194,6 +234,25 @@ function render() {
     node.querySelector(".stage-num").textContent = i + 1;
     node.querySelector(".stage-title").textContent = stage.title;
     node.querySelector(".stage-desc").textContent = stage.desc || "";
+
+    // System badge (Foundation / Field / Both / Handoff / None) on the title row
+    const sysBadge = node.querySelector(".system-badge");
+    if (stage.system && SYSTEM_LABEL[stage.system]) {
+      sysBadge.textContent = SYSTEM_LABEL[stage.system];
+      sysBadge.dataset.system = stage.system;
+      sysBadge.hidden = false;
+    } else {
+      sysBadge.hidden = true;
+    }
+
+    // Handoff / how-they-talk note, shown right below the description
+    const handoffEl = node.querySelector(".stage-handoff");
+    if (stage.handoff) {
+      handoffEl.innerHTML = `<span class="handoff-icon">⇄</span><span>${escape(stage.handoff)}</span>`;
+      handoffEl.hidden = false;
+    } else {
+      handoffEl.hidden = true;
+    }
 
     const ownerPill = node.querySelector(".owner-pill");
     ownerPill.textContent = OWNER_LABEL[stage.owner] || "—";
@@ -255,6 +314,8 @@ function blankStage() {
     owner: "sales",
     tools: "",
     duration: "",
+    system: "crm",
+    handoff: "",
     pain: false,
   };
 }
@@ -322,6 +383,8 @@ function openEdit(id) {
   document.getElementById("m-owner").value = stage.owner || "sales";
   document.getElementById("m-tools").value = stage.tools || "";
   document.getElementById("m-duration").value = stage.duration || "";
+  document.getElementById("m-system").value = stage.system || "crm";
+  document.getElementById("m-handoff").value = stage.handoff || "";
   document.getElementById("m-broken").checked = !!stage.pain;
   document.getElementById("edit-modal").hidden = false;
   setTimeout(() => document.getElementById("m-title").focus(), 50);
@@ -339,6 +402,8 @@ function saveEdit() {
   stage.owner = document.getElementById("m-owner").value;
   stage.tools = document.getElementById("m-tools").value.trim();
   stage.duration = document.getElementById("m-duration").value.trim();
+  stage.system = document.getElementById("m-system").value;
+  stage.handoff = document.getElementById("m-handoff").value.trim();
   stage.pain = document.getElementById("m-broken").checked;
   saveAndRender();
   closeEdit();
@@ -357,15 +422,17 @@ function asPlainText() {
     if (s.desc) lines.push(`   ${s.desc}`);
     const meta = [];
     meta.push(`Owner: ${OWNER_LABEL[s.owner] || s.owner}`);
+    if (s.system) meta.push(`System: ${SYSTEM_LABEL[s.system] || s.system}`);
     if (s.tools) meta.push(`Tools: ${s.tools}`);
     if (s.duration) meta.push(`Duration: ${s.duration}`);
     lines.push(`   ${meta.join("  ·  ")}`);
+    if (s.handoff) lines.push(`   ⇄ ${s.handoff}`);
     lines.push("");
   });
   return lines.join("\n");
 }
 function asShareUrl() {
-  const data = encodeURIComponent(btoa(JSON.stringify(stages)));
+  const data = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(stages)))));
   return `${location.origin}${location.pathname}#data=${data}`;
 }
 
