@@ -49,7 +49,7 @@
         <div class="legend-row"><span class="owner-dot" data-owner="admin"></span> Admin / ops</div>
 
         <div class="legend-h" style="margin-top:14px">Which system runs it</div>
-        <div class="legend-row"><span class="system-dot" data-system="crm"></span> HubSpot (today) → Foundation CRM</div>
+        <div class="legend-row"><span class="system-dot" data-system="crm"></span> HubSpot (sales side)</div>
         <div class="legend-row"><span class="system-dot" data-system="field"></span> KCP Field (install side)</div>
         <div class="legend-row"><span class="system-dot" data-system="both"></span> Both — live sync</div>
         <div class="legend-row"><span class="system-dot" data-system="handoff"></span> → Handoff between systems</div>
@@ -101,7 +101,7 @@
         <label>
           <span>Which system handles this</span>
           <select id="m-system">
-            <option value="crm">HubSpot (today) → Foundation CRM</option>
+            <option value="crm">HubSpot (sales side)</option>
             <option value="field">KCP Field (install side)</option>
             <option value="both">Both — live sync</option>
             <option value="handoff">→ Handoff between systems</option>
@@ -110,7 +110,7 @@
         </label>
         <label>
           <span>How the systems communicate at this step</span>
-          <textarea id="m-handoff" rows="2" maxlength="500" placeholder="e.g. Foundation pushes customer info to Field; customer becomes read-only in Field after handoff."></textarea>
+          <textarea id="m-handoff" rows="2" maxlength="500" placeholder="e.g. Customer info pushed to Field at handoff; crew sees plans on the iPad."></textarea>
         </label>
         <label class="checkbox-row">
           <input type="checkbox" id="m-broken" />
