@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KCP — How a Job Gets Done Today · Process Map</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M4 6h20M4 14h14M4 22h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="brand-title">How a job gets done at KCP — today</div>
+        <div class="brand-sub">Drag to reorder · click any card to edit · this is just my best guess, correct me where I'm wrong</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="ghost-btn" id="reset-btn" title="Reset to original layout">↻ Reset</button>
+      <button class="ghost-btn" id="export-btn" title="Export current layout">📋 Export</button>
+      <button class="ghost-btn primary" id="add-stage-btn" title="Add a new stage at the end">+ Add stage</button>
+    </div>
+  </header>
+
+  <main class="canvas">
+    <div class="canvas-inner">
+      <!-- Sticky help bar -->
+      <div class="hint-bar" id="hint-bar">
+        <span class="hint-icon">👇</span>
+        Drag stages to reorder. Click any card to edit. Hover for the trash icon. Add a stage between cards by hovering on the gap.
+      </div>
+
+      <!-- The stage list -->
+      <ol class="stages" id="stages"></ol>
+
+      <!-- Legend -->
+      <aside class="legend">
+        <div class="legend-h">Owners</div>
+        <div class="legend-row"><span class="owner-dot" data-owner="lead"></span> Lead source (web / referral)</div>
+        <div class="legend-row"><span class="owner-dot" data-owner="sales"></span> Sales designer (Mike & team)</div>
+        <div class="legend-row"><span class="owner-dot" data-owner="customer"></span> Customer / prospect</div>
+        <div class="legend-row"><span class="owner-dot" data-owner="scheduler"></span> Luke (scheduling)</div>
+        <div class="legend-row"><span class="owner-dot" data-owner="crew"></span> Install crew</div>
+        <div class="legend-row"><span class="owner-dot" data-owner="inspector"></span> Inspector</div>
+        <div class="legend-row"><span class="owner-dot" data-owner="admin"></span> Admin / ops</div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Edit modal -->
+  <div class="modal" id="edit-modal" hidden>
+    <div class="modal-card">
+      <header class="modal-h">
+        <div class="modal-title">Edit stage</div>
+        <button class="modal-x" id="modal-close" aria-label="Close">×</button>
+      </header>
+      <div class="modal-body">
+        <label>
+          <span>Stage name</span>
+          <input type="text" id="m-title" maxlength="80" />
+        </label>
+        <label>
+          <span>What happens here</span>
+          <textarea id="m-desc" rows="3" maxlength="500"></textarea>
+        </label>
+        <label>
+          <span>Who owns this step</span>
+          <select id="m-owner">
+            <option value="lead">Lead source</option>
+            <option value="sales">Sales designer</option>
+            <option value="customer">Customer</option>
+            <option value="scheduler">Luke (scheduling)</option>
+            <option value="crew">Install crew</option>
+            <option value="inspector">Inspector</option>
+            <option value="admin">Admin / ops</option>
+          </select>
+        </label>
+        <label>
+          <span>Tools used today</span>
+          <input type="text" id="m-tools" maxlength="100" placeholder="e.g. HubSpot, phone, 2020 Design, paper, text" />
+        </label>
+        <label>
+          <span>Typical duration</span>
+          <input type="text" id="m-duration" maxlength="40" placeholder="e.g. 1–2 days, 2 weeks" />
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="m-broken" />
+          <span>Mark as a known pain point</span>
+        </label>
+      </div>
+      <footer class="modal-f">
+        <button class="ghost-btn danger" id="m-delete">Delete stage</button>
+        <div class="spacer"></div>
+        <button class="ghost-btn" id="m-cancel">Cancel</button>
+        <button class="ghost-btn primary" id="m-save">Save</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Export modal -->
+  <div class="modal" id="export-modal" hidden>
+    <div class="modal-card">
+      <header class="modal-h">
+        <div class="modal-title">Export this process map</div>
+        <button class="modal-x" id="export-close" aria-label="Close">×</button>
+      </header>
+      <div class="modal-body">
+        <p class="modal-help">Share this with your team to review and correct.</p>
+        <div class="export-actions">
+          <button class="export-card" id="copy-text">
+            <div class="export-icon">📝</div>
+            <div class="export-name">Copy as plain text</div>
+            <div class="export-sub">Paste into email or Slack</div>
+          </button>
+          <button class="export-card" id="copy-link">
+            <div class="export-icon">🔗</div>
+            <div class="export-name">Copy share link</div>
+            <div class="export-sub">URL that loads this exact layout</div>
+          </button>
+          <button class="export-card" id="print-btn">
+            <div class="export-icon">🖨️</div>
+            <div class="export-name">Print / Save as PDF</div>
+            <div class="export-sub">Clean printable version</div>
+          </button>
+          <button class="export-card" id="dl-json">
+            <div class="export-icon">⬇️</div>
+            <div class="export-name">Download JSON</div>
+            <div class="export-sub">Send to agent to apply changes</div>
+          </button>
+        </div>
+        <textarea id="export-text" class="export-text" readonly hidden></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add stage placeholder -->
+  <template id="stage-template">
+    <li class="stage" draggable="true">
+      <button class="stage-handle" aria-label="Drag to reorder" title="Drag to reorder">⋮⋮</button>
+      <div class="stage-num"></div>
+      <div class="stage-body">
+        <div class="stage-h">
+          <div class="stage-title"></div>
+          <div class="stage-meta"></div>
+        </div>
+        <div class="stage-desc"></div>
+        <div class="stage-footer">
+          <span class="owner-pill"></span>
+          <span class="tools-pill"></span>
+          <span class="duration-pill"></span>
+        </div>
+      </div>
+      <button class="stage-delete" aria-label="Delete stage" title="Delete">🗑</button>
+      <button class="insert-after" aria-label="Insert a stage after this one" title="Insert stage here">+</button>
+    </li>
+  </template>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <footer class="footer-meta">
+    <span>Auto-saved locally. Use Export to share with your team.</span>
+    <span id="stage-count">0 stages</span>
+  </footer>
+
+  <script src="./app.js" type="module"></script>
+</body>
+</html>
